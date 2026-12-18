@@ -154,12 +154,16 @@
   const gl = canvas.getContext('webgl', {
     antialias: true,
     alpha: false,
-    depth: true,
-    powerPreference: 'high-performance',
-    preserveDrawingBuffer: true
+    depth: true
+  }) || canvas.getContext('experimental-webgl', {
+    antialias: true,
+    alpha: false,
+    depth: true
   });
 
   if (!gl) {
+    const veilEl = document.getElementById('introVeil');
+    if (veilEl) veilEl.classList.add('hidden');
     return;
   }
 
@@ -195,7 +199,7 @@
   const TWO_PI = Math.PI * 2;
   const KEY_LIGHT = normalize3([-0.34, 0.56, 0.76]);
   const isCompactViewport = Math.min(window.innerWidth, window.innerHeight) < 500;
-  const densityScale = isCompactViewport ? 0.45 : 1.0;
+  const densityScale = isCompactViewport ? 0.35 : 1.0;
 
   // Main bouquet vertex arrays: pos(3), color(3), fiberVec(3), seed+tipFlag(2) = 11 floats
   const surfaceData = [];
@@ -1923,8 +1927,7 @@
       }
       opened = true;
 
-      startUniversalAudio();
-
+      // Always dismiss veil and show dedication first so UI can never get stuck
       if (veil) {
         veil.classList.add('hidden');
       }
@@ -1943,6 +1946,10 @@
         cornerBf.c2 = [cornerPerchWorld[0] + 0.35, cornerPerchWorld[1] + 0.55, 0.80];
         cornerBf.p3 = cornerPerchWorld.slice();
       }
+
+      try {
+        startUniversalAudio();
+      } catch (_) {}
     }
 
     if (veil) {
